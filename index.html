@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    :root{
+      --bg:#f6faf6;--card:#fff;--text:#1a1a1a;--accent:#4CAF50;
+      --accent-dark:#3b8d40;--border:#d6e5d6;--bubble-bg:#e8f5e8;
+    }
+    body.dark{
+      --bg:#121212;--card:#1d1d1d;--text:#ddd;
+      --border:#333;--bubble-bg:#233423;
+    }
+    body{
+      font-family:"Segoe UI",Arial,sans-serif;
+      background:var(--bg);display:flex;justify-content:center;align-items:center;
+      min-height:100vh;margin:0;color:var(--text);transition:.25s;
+    }
+    .container{
+      width:94%;max-width:520px;background:var(--card);
+      padding:26px;border-radius:18px;border:2px solid var(--border);
+      box-shadow:0 8px 22px rgba(0,0,0,.12);
+    }
+    h1{text-align:center;margin:0 0 15px;font-size:22px;}
+    .toggle{text-align:right;font-size:14px;margin-bottom:12px;cursor:pointer;}
+    .form-group{margin-bottom:10px;}
+    label{font-weight:600;margin-bottom:4px;display:block;}
+    .hint{
+      font-size:13px;opacity:.7;margin-top:4px;line-height:1.4;
+    }
+    select{
+      width:100%;padding:10px;font-size:15px;border:1px solid var(--border);
+      border-radius:10px;background:var(--card);color:var(--text);
+    }
+    button{
+      width:100%;padding:13px;font-size:17px;font-weight:bold;color:#fff;
+      background:var(--accent);border:none;border-radius:12px;margin-top:15px;
+      cursor:pointer;
+    }
+    #hasil{
+      margin-top:18px;text-align:center;padding:12px;border-radius:10px;
+      background:var(--bubble-bg);font-size:18px;font-weight:600;
+    }
+    footer{text-align:center;margin-top:15px;font-size:13px;opacity:.6;}
+
+    /* CONFETTI */
+    .confetti{
+      position:fixed;top:-10px;width:10px;height:14px;
+      opacity:.9;animation:fall linear forwards;z-index:9999;
+    }
+    @keyframes fall{
+      to{transform:translateY(110vh) rotate(360deg);opacity:0;}
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <div class="toggle" onclick="toggleDark()">🌙 Dark Mode</div>
+  <h1>Kalkulator IPK Koas FK Undip</h1>
+
+  <div class="form-group">
+    <label>Pilih Kurikulum</label>
+    <select id="kurikulum" onchange="loadInputs()">
+      <option value="lama">Kurikulum Lama</option>
+      <option value="baru">Kurikulum Baru</option>
+    </select>
+    <div class="hint">
+      Kurikulum Lama = total 46 SKS<br>
+      Kurikulum Baru = total 74 SKS
+    </div>
+  </div>
+
+  <div id="inputs"></div>
+
+  <button onclick="hitung()">Hitung IPK</button>
+  <div id="hasil"></div>
+
+  <footer>© 2025 Fakultas Kedokteran – Universitas Diponegoro</footer>
+</div>
+
+<script>
+const stase_lama=[
+ ["Bedah",4],["IKA",4],["IPD",4],["Obsgyn",4],["IKM",2],["Anestesi",2],
+ ["Radiologi",2],["Jantung",1],["THT",2],["Mata",2],["Neurologi",2],
+ ["Psikiatri",2],["Forensik",2],["IK Fisik & Rehab",1],
+ ["Kulit & Kelamin",2],["Kompre + KDK",6],["Elektif 1",2],["Elektif 2",2]
+];
+const stase_baru=[
+ ["Bedah",7],["IKA",7],["IPD",7],["Obsgyn",7],["IKM",4],["Anestesi",4],
+ ["Radiologi",3],["Jantung",2],["THT",3],["Mata",2],["Neurologi",4],
+ ["Psikiatri",4],["Forensik",4],["IK Fisik & Rehab",1],
+ ["Kulit & Kelamin",2],["Kompre + KDK",9],["Elektif 1",2],["Elektif 2",2]
+];
+
+function loadInputs(){
+  const list=document.getElementById("kurikulum").value==="lama"?stase_lama:stase_baru;
+  let html="";
+  list.forEach((s,i)=>{
+    html+=`
+      <div class="form-group">
+        <label>${s[0]}</label>
+        <select id="s${i}">
+          <option>A</option><option>B</option><option>C</option>
+          <option>D</option><option>E</option>
+        </select>
+      </div>`;
+  });
+  document.getElementById("inputs").innerHTML=html;
+}
+window.onload=loadInputs;
+
+function nilai(h){return h==="A"?4:h==="B"?3:h==="C"?2:h==="D"?1:0;}
+
+function launchConfetti(){
+  const colors=["#4CAF50","#81C784","#AED581","#FFD54F","#FFB74D"];
+  for(let i=0;i<120;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration=(Math.random()*2+2)+"s";
+    c.style.width=(Math.random()*8+6)+"px";
+    c.style.height=(Math.random()*12+8)+"px";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+}
+
+function hitung(){
+  const kur=document.getElementById("kurikulum").value;
+  const list=kur==="lama"?stase_lama:stase_baru;
+  let total=0;
+  list.forEach((s,i)=>total+=nilai(document.getElementById("s"+i).value)*s[1]);
+  const ipk=total/(kur==="lama"?46:74);
+
+  let ket;
+  if(ipk>=3.75){
+    ket="🎓 Cumlaude";
+    launchConfetti();
+  }else if(ipk>=3.51){
+    ket="⭐ Sangat Memuaskan";
+  }else{
+    ket="👍 Memuaskan";
+  }
+
+  document.getElementById("hasil").innerHTML=
+    `IPK: <b>${ipk.toFixed(2)}</b><br>${ket}`;
+}
+
+function toggleDark(){document.body.classList.toggle("dark");}
+</script>
+</body>
+</html>
